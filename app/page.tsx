@@ -1,65 +1,94 @@
-import Image from "next/image";
+import Link from "next/link";
+import { getAllScars } from "@/lib/mdx";
+import SearchableScarList from "@/components/SearchableScarList";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const scars = await getAllScars();
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div className="min-h-screen bg-zinc-950">
+      {/* Subtle gradient backdrop */}
+      <div className="fixed inset-0 bg-gradient-to-br from-indigo-950/20 via-zinc-950 to-zinc-950 pointer-events-none" />
+
+      <div className="relative max-w-3xl mx-auto px-6 py-12">
+        {/* Header */}
+        <header className="mb-10">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h1 className="text-2xl font-semibold text-zinc-100 tracking-tight">
+                dev
+                <span className="text-indigo-400/90">Scars</span>
+              </h1>
+              <p className="text-sm text-zinc-500 mt-1">
+                errors encountered · lessons learned
+              </p>
+            </div>
+
+            <Link
+              href="/scars/new"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600/60 hover:bg-indigo-600/80 text-indigo-100 text-sm font-medium border border-indigo-500/25 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M12 4v16m8-8H4"
+                />
+              </svg>
+              Log New Scar
+            </Link>
+          </div>
+
+          {/* Stats bar */}
+          <div className="flex items-center gap-6 px-4 py-3 rounded-xl bg-zinc-800/20 border border-zinc-800/40">
+            <div className="flex items-center gap-2">
+              <div className="w-2 h-2 rounded-full bg-emerald-500/60" />
+              <span className="text-xs text-zinc-500">
+                <span className="text-zinc-300 font-medium">
+                  {scars.length}
+                </span>{" "}
+                scars logged
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-2 h-2 rounded-full bg-indigo-500/60" />
+              <span className="text-xs text-zinc-500">
+                <span className="text-zinc-300 font-medium">
+                  {new Set(scars.flatMap((s) => s.tags)).size}
+                </span>{" "}
+                unique tags
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-2 h-2 rounded-full bg-amber-500/60" />
+              <span className="text-xs text-zinc-500">
+                powered by{" "}
+                <span className="text-zinc-400">GitHub</span>
+              </span>
+            </div>
+          </div>
+        </header>
+
+        {/* Main content */}
+        <main>
+          <SearchableScarList scars={scars} />
+        </main>
+
+        {/* Footer */}
+        <footer className="mt-16 pt-8 border-t border-zinc-800/30">
+          <p className="text-center text-[11px] text-zinc-700">
+            devScars — your personal error field guide
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+        </footer>
+      </div>
     </div>
   );
 }
